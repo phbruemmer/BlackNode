@@ -1,7 +1,11 @@
+from loaded import show_logo
 import interface
 
+# operations
+from components import NetworkScanner
+
 menu_items = [
-    'Sniffer',
+    'Network Scanner',
     'Hash Bruteforce',
     'SSH Cracker'
 ]
@@ -10,7 +14,7 @@ menu_items = [
 def execute(idx: int) -> None:
     match idx:
         case 0:
-            pass
+            NetworkScanner.start()
         case 1:
             pass
         case 2:
@@ -20,10 +24,8 @@ def execute(idx: int) -> None:
 
 
 def main():
-    general = interface.General()
-    general.load_logo()
-
-    menu = interface.Menu(menu_items, general.loaded)
+    show_logo()
+    menu = interface.Menu(menu_items)
     selected, item_idx = menu.load_menu()
 
     execute(item_idx)
