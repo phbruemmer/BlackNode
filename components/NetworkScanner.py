@@ -6,12 +6,20 @@ import json
 
 import interface
 
-from cmd_tools import load
+from cmd_tools import load, clear
 from loaded import logo
+
+from interface import Menu, Select
 
 
 hostname = socket.gethostname()
 local_ip = socket.gethostbyname(hostname)
+
+
+menu_items = [
+    "Scan Network",
+    "Scan Device",
+]
 
 
 class Netflow:
@@ -66,23 +74,52 @@ class Netflow:
             })
         return self.devices
 
+    @clear
     @logo
     def show_devices(self):
         for device in self.devices:
             print(device)
+        input("\nPress Enter to continue.\n")
 
     def save_devices(self, file_name='network_devices.json'):
         with open(file_name, 'w') as file:
             json.dump(self.devices, file, indent=4)
 
 
-def start():
-    netflow = Netflow()
+netflow = Netflow()
+select = Select()
+
+
+def std_scan():
     netflow.scan_network()
-    netflow.show_devices()
-    netflow.save_devices()
+
+    select.message = "Do you want to see the active hosts?"
+    result = select.load_message()
+
+    if result:
+        netflow.show_devices()
+
+    select.message = "Do you want to save the active hosts?"
+    result = select.load_message()
+
+    if result:
+        netflow.save_devices()
 
 
-if __name__ == '__main__':
-    start_scanner()
+def execute(operation):
+    match operation:
+        case 0:
+            std_scan()
+        case 1:
+            pass
+        case _:
+            print("How is that even possible?")
+
+
+@logo
+def start():
+    print(f"Your local IP: {local_ip}")
+    menu = Menu(menu_items)
+    result, idx = menu.load_menu()
+    execute(idx)
 

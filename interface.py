@@ -80,3 +80,31 @@ class Settings:
                     self.selected.add(self.current)
             elif key == readchar.key.ENTER:
                 return self.selected
+
+
+class Select:
+    message = ""
+
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+
+    @clear
+    def show_message(self) -> None:
+        show_logo()
+        print(color.BOLD)
+        print(self.message)
+
+        if self.accepted:
+            print("\t  No  \t> Yes <")
+        else:
+            print("\t> No <\t  Yes  ")
+
+    def load_message(self) -> bool:
+        while True:
+            self.show_message()
+            key = readchar.readkey()
+
+            if key == readchar.key.LEFT or key == readchar.key.RIGHT:
+                self.accepted = not self.accepted
+            elif key == readchar.key.ENTER:
+                return self.accepted
