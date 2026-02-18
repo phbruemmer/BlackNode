@@ -16,12 +16,6 @@ hostname = socket.gethostname()
 local_ip = socket.gethostbyname(hostname)
 
 
-menu_items = [
-    "Scan Network",
-    "Scan Device",
-]
-
-
 class Netflow:
     network_addr = None
     cidr = None
@@ -77,49 +71,13 @@ class Netflow:
     @clear
     @logo
     def show_devices(self):
-        for device in self.devices:
-            print(device)
+        print("IDX\tIP\t\t\tMAC")
+        print("-" * 49)
+
+        for i in range(0, len(self.devices)):
+            print(f"{i}\t{self.devices[i]['ip']}\t\t{self.devices[i]['mac']}")
         input("\nPress Enter to continue.\n")
 
     def save_devices(self, file_name='network_devices.json'):
         with open(file_name, 'w') as file:
             json.dump(self.devices, file, indent=4)
-
-
-netflow = Netflow()
-select = Select()
-
-
-def std_scan():
-    netflow.scan_network()
-
-    select.message = "Do you want to see the active hosts?"
-    result = select.load_message()
-
-    if result:
-        netflow.show_devices()
-
-    select.message = "Do you want to save the active hosts?"
-    result = select.load_message()
-
-    if result:
-        netflow.save_devices()
-
-
-def execute(operation):
-    match operation:
-        case 0:
-            std_scan()
-        case 1:
-            pass
-        case _:
-            print("How is that even possible?")
-
-
-@logo
-def start():
-    print(f"Your local IP: {local_ip}")
-    menu = Menu(menu_items)
-    result, idx = menu.load_menu()
-    execute(idx)
-
